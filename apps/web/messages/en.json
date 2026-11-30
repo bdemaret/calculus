@@ -2094,5 +2094,10 @@
     "appeal": "Think this is a mistake? Write to us and a person will review your case.",
     "contact": "Contest the suspension",
     "solo": "Play solo"
+  },
+  "offline": {
+    "title": "No connection",
+    "text": "Calculus needs the internet to load games and save your results. Check your connection, then try again.",
+    "retry": "Try again"
   }
 }

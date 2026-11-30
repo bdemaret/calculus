@@ -25,6 +25,8 @@ export default defineConfig({
     locale: "fr-FR",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Le service worker (actif en build de production, donc en CI) mettrait des fichiers en cache entre deux tests.
+    serviceWorkers: "block",
   },
   projects: [
     { name: "setup", testMatch: /global\.setup\.ts/ },

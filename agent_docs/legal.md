@@ -30,7 +30,7 @@ Site édité depuis la France, gratuit, avec des comptes : **pas de CGV** (rien 
 - Anti-bot : `User.bannedAt` / `banReason` et `BotReport` (jour, règles déclenchées, calculs, réponses et temps de l'essai signalé ; comptes seulement, jamais d'invité, effacé en cascade avec le compte). Le ban automatique est une décision automatisée : la politique (`legal.privacy`, « Lutte contre la triche ») l'annonce et renvoie à `/feedback` pour une relecture humaine, qui se fait dans `/admin/bans`.
 - Retours : `Feedback` (message libre, page, langue, e-mail facultatif d'un invité ; détaché du compte à sa suppression). Lisibles par les administrateurs (`ADMIN_USER_IDS`), qui voient aussi pseudo, e-mail et statistiques de chaque compte dans le panel.
 - Social : `Friendship` (recherche possible par e-mail, jamais affiché), `GameInvite` (10 min), guilde (`GuildMember` avec `lastSeenAt` = dernière activité, visible des membres comme « en ligne / hors ligne » ; `GuildInvite` ; blason `GuildCrest`, image libre envoyée par le chef, sans modération). La photo de profil est aussi visible des membres de la guilde.
-- Navigateur seulement (`localStorage`) : thème, son, réglages.
+- Navigateur seulement (`localStorage`) : thème, son, réglages. Cache du service worker (`public/sw.js`) : page hors ligne et fichiers du build, jamais une page de compte ni une réponse d'API, donc aucune donnée personnelle ; indispensable au fonctionnement, sans consentement à demander.
 
 Prestataires (sous-traitants) : Scalingo (site, serveur de jeu et base, société française, serveurs en France), Resend (e-mails, US), et le moteur de reconnaissance vocale du navigateur quand la dictée est activée (Google pour Chrome, Apple pour Safari…).
 

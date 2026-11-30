@@ -2,6 +2,8 @@
 
 Site de calcul mental, en solo ou jusqu'à 12 joueurs en ligne. Quatre jeux, deux modes (battle royale, course de vitesse), 5 niveaux, des comptes avec statistiques et un classement, en français et en anglais.
 
+Le site s'installe comme une application sur téléphone (PWA) : Android le propose de lui-même, sur iPhone c'est Safari → Partager → « Sur l'écran d'accueil ». Il faut une connexion pour jouer ; sans réseau, une page l'explique.
+
 ## Les jeux
 
 | Jeu | Le principe | Modes | Solo |
@@ -146,4 +148,5 @@ Le détail est dans `agent_docs/game-core.md`.
 ## Pas encore fait
 
 - Mode entraînement ciblé sur les points faibles
+- Application dans l'App Store et le Play Store (aujourd'hui : site installable seulement)
 - Le bon compte « au plus proche » (comme l'émission), la bombe en solo contre l'ordinateur

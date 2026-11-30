@@ -2091,5 +2091,10 @@
     "appeal": "Tu penses que c’est une erreur ? Écris-nous, une personne relira ton cas.",
     "contact": "Contester la suspension",
     "solo": "Jouer en solo"
+  },
+  "offline": {
+    "title": "Pas de connexion",
+    "text": "Calculus a besoin d’internet pour charger les parties et enregistrer tes résultats. Vérifie ta connexion, puis réessaie.",
+    "retry": "Réessayer"
   }
 }

@@ -11,7 +11,7 @@ src/
   app/
     [locale]/                Toutes les pages : accueil, games (/modes y redirige), solo, online, lobby/[code], dungeon (+ [code], report/[id]),
                              report/[id], learn (techniques de calcul) et learn/[technique] (entraînement), dashboard, leaderboard/[game]/[mode], player/[id], profile (onglets : profil, friends, preferences), friends (redirige), guild, login, signup, forgot/reset-password,
-                             legal, privacy, terms (textes légaux), feedback (retours),
+                             legal, privacy, terms (textes légaux), feedback (retours), offline (page du service worker, NO_INDEX),
                              admin/ (panel administrateur : vue d'ensemble, games, solo, feedback, users/[id], bans)
     api/auth/[...all]/       Handler Better Auth
     api/game-token/          Émet le JWT pour rejoindre un lobby
@@ -32,17 +32,21 @@ src/
     api/admin/feedback/      PATCH traité / rouvert ({ id, resolved }), DELETE ({ id }), admin seulement
     api/admin/bans/          POST bannir / débannir ({ action: ban | unban, userId }, jamais un administrateur), PATCH classer un signalement ({ reportId }), admin seulement
     globals.css              Thème « cahier Seyès » (variables CSS)
+    manifest.ts              Manifest de l'application installable (/manifest.webmanifest)
+    icon.svg, apple-icon.png Logo (onglet) et icône d'écran d'accueil iOS
   components/                Composants partagés (Keypad, OperatorPad, ExpressionBuilder / TileExpression, BombStage,
-                             TimerBar, CalcLine, GameReportView…)
+                             TimerBar, CalcLine, GameReportView, ServiceWorker…)
   lib/                       auth (serveur), auth-client, admin (serveur), colyseus, email, sound, storage, names, format,
                              answer (saisie → réponse selon le calcul, séparateur énoncé / solution)
 messages/fr.json, en.json    Traductions
+public/                      sw.js (service worker), icons/ (icônes PNG du manifest, dont la « maskable » d'Android)
 ```
 
 ## Conventions
 
 - **Pages** : composant serveur `page.tsx` (lit `params.locale`, appelle `setRequestLocale`, `generateMetadata` via `getTranslations`) qui rend un composant client `XxxClient.tsx` / `XxxView.tsx` marqué `"use client"`.
 - **Référencement** : `@/lib/seo` donne `publicPage(locale, path, title, description?)` (canonical, Open Graph) aux pages publiques et `NO_INDEX` aux pages de compte, de partie et de joueur. Une page publique va aussi dans `app/sitemap.ts`, sa description dans `meta.*`, et son titre principal est un `<h1>`. Le `hreflang` vient de l'en-tête `Link` posé par le middleware next-intl. Ne pas bloquer une page `NO_INDEX` dans `app/robots.ts` : le robot doit la lire pour voir la consigne. `opengraph-image.tsx` dessine l'aperçu des liens partagés.
+- **Application installable (PWA)** : `app/manifest.ts` (nom, couleurs, icônes de `public/icons/`), `app/apple-icon.png` et l'export `viewport` du layout (couleur de barre claire / sombre). `public/sw.js`, enregistré par `components/ServiceWorker.tsx` en production seulement (`?v=` heure du build : chaque mise en prod le réinstalle et vide ses caches), ne garde que la page `/[locale]/offline` avec ses fichiers et les fichiers immuables de `/_next/static` : pages et API passent toujours par le réseau, rien n'est joué hors ligne. Les icônes PNG sont tirées du logo `app/icon.svg` : les régénérer s'il change. Les tests e2e bloquent le service worker (`serviceWorkers: "block"`).
 - **Navigation** : importer `Link`, `redirect`, `useRouter`, `usePathname` depuis `@/i18n/navigation`, jamais depuis `next/link` / `next/navigation`, pour garder le préfixe de langue.
 - **Traductions** : aucun texte en dur dans l'UI. Toute nouvelle clé va dans **les deux** fichiers `messages/fr.json` et `messages/en.json`. Le français est la langue de référence (tutoiement, typographie française : `’`, espaces avant `: ; ! ?`, « guillemets »).
 - **Auth** : `getSession()` de `@/lib/auth` côté serveur (fichier `server-only`) ; `@/lib/auth-client` côté navigateur.
@@ -95,4 +99,5 @@ messages/fr.json, en.json    Traductions
 ## Lancer / vérifier
 
 - `pnpm dev` (racine) lance web + game-server ; le site seul : `pnpm --filter @calculus/web dev` (config `.claude/launch.json` : `web`, port 3000, et `game-server`, port 2567).
+- Tester la PWA : le service worker ne s'enregistre qu'en production, et le navigateur intégré de l'app Claude n'en accepte aucun. Construire dans un dossier à part (`NEXT_DIST_DIR=.next-pwa pnpm --filter @calculus/web build`, puis `start` avec `PORT=3200`) et piloter le Chromium de Playwright ; pour le hors-ligne, couper vraiment le serveur (`context.setOffline` reste actif pour le service worker après retour en ligne). Ce build réécrit `next-env.d.ts` et `tsconfig.json` : les remettre (`git checkout`) et supprimer `.next-pwa`.
 - Tester le multijoueur seul : une fenêtre normale + une fenêtre privée, créer un lobby dans l'une, rejoindre avec le code dans l'autre.

@@ -59,7 +59,11 @@ const config: NextConfig = {
   // version s'affiche 48 h à partir de là. `CALCULUS_RELEASED_AT` la fixe (tests e2e), vide = jamais.
   env: { NEXT_PUBLIC_RELEASED_AT: process.env.CALCULUS_RELEASED_AT ?? new Date().toISOString() },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Le navigateur revérifie le service worker à chaque visite : une nouvelle version s'installe tout de suite.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
 };
 

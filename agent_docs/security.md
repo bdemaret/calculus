@@ -18,6 +18,7 @@ Relevés lors de l'audit du 27 octobre 2026. Le détail des corrections, classé
 - **Momie (donjons)** : l'énoncé part au navigateur puis n'est plus renvoyé après `visibleMs` ; un client modifié peut le garder affiché. Risque accepté : coopération sans classement. Ne pas reprendre ce mécanisme pour un mode classé.
 - **Variable d'environnement documentée = variable lue.** Ne jamais décrire une protection qu'aucun code n'applique (c'était le cas de `WEB_ORIGIN` jusqu'au 28 octobre 2026).
 - **Adresse IP derrière un proxy** : `x-real-ip` puis le premier élément de `x-forwarded-for`. Sur Scalingo, vérifier après le premier déploiement que les journaux montrent des IP différentes (sinon tous les joueurs partagent un compteur).
+- **Service worker** : il ne met en cache que la page hors ligne et des fichiers publics et immuables (`/_next/static`, `/icons`). Ne jamais y ajouter une page, une réponse d'API ou quoi que ce soit qui dépende du compte : sur un appareil partagé, le joueur suivant la verrait, et une réponse gardée contredirait « le serveur décide ».
 - **CSP** : `script-src` garde `'unsafe-inline'` (script de thème, amorçage de Next) ; ne pas ajouter d'autre script en ligne ni d'origine externe sans mettre à jour `next.config.ts`.
 
 ## Avant une mise en production

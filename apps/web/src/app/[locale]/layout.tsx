@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Caveat } from "next/font/google";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { Footer } from "@/components/Footer";
 import { Header, MarginNav } from "@/components/Header";
 import { OnlineCount } from "@/components/OnlineCount";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { ThemeSync } from "@/components/ThemeSync";
 import { themeInitScript } from "@/lib/theme";
 import { SITE_URL } from "@/lib/seo";
@@ -30,8 +31,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("description"),
     openGraph: { type: "website", siteName: "Calculus", title: t("title"), description: t("description") },
     twitter: { card: "summary_large_image" },
+    // Ajouté à l'écran d'accueil d'un iPhone : plein écran, sans barre Safari (voir `manifest.ts`).
+    appleWebApp: { capable: true, title: "Calculus", statusBarStyle: "default" },
   };
 }
+
+// Barre du navigateur et de l'application installée aux couleurs du papier, clair ou sombre (`globals.css`).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f9fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#17231e" },
+  ],
+};
 
 export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -47,6 +58,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body>
         <NextIntlClientProvider>
           <ThemeSync />
+          <ServiceWorker />
           <div className="sheet">
             <aside className="margin">
               <MarginNav />
