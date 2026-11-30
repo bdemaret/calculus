@@ -58,6 +58,8 @@ export interface EnemyProfile {
   totalMs?: number;
   /** `regrow` : calculs ajoutés à chaque erreur. */
   regrow?: number;
+  /** Cyclope : un calcul fait de blocs (`level.terms[0]` termes en tout), dont au moins `parens` entre parenthèses. */
+  giant?: { parens: number };
 }
 
 /** Temps du calcul numéro `index` d'une série (temps dégressif compris). */
@@ -176,19 +178,33 @@ const specter: EnemyDefinition = {
   }),
 };
 
-/** Cyclope : un seul calcul énorme (plusieurs termes, des parenthèses), beaucoup de temps, tout ou rien. */
+/**
+ * Taille du calcul du cyclope selon la difficulté : nombre de termes, blocs entre parenthèses au minimum, temps (s).
+ * Le calcul s'allonge avec le niveau, en plus de ses nombres qui grossissent ; un terme de plus au dernier étage.
+ */
+const CYCLOPS: Record<Difficulty, { terms: number; parens: number; timeS: number }> = {
+  1: { terms: 4, parens: 1, timeS: 45 },
+  2: { terms: 5, parens: 1, timeS: 45 },
+  3: { terms: 6, parens: 1, timeS: 50 },
+  4: { terms: 7, parens: 2, timeS: 60 },
+  5: { terms: 8, parens: 2, timeS: 60 },
+};
+
+/** Cyclope : un seul calcul énorme (plusieurs blocs, des parenthèses), beaucoup de temps, tout ou rien. */
 const cyclops: EnemyDefinition = {
   id: "cyclops",
   tier: 2,
-  profile: (difficulty) => {
+  profile: (difficulty, floor) => {
     const base = LEVELS[difficulty];
+    const size = CYCLOPS[difficulty];
     return {
-      level: { ...base, terms: difficulty >= 3 ? [4] : [3], maxResult: Math.max(base.maxResult, 1000), level: difficulty },
-      operations: basicOf(difficulty).length >= 3 ? basicOf(difficulty) : ["add", "sub", "mul"],
+      level: { ...base, terms: [size.terms + (floor >= 3 ? 1 : 0)], maxResult: Math.max(base.maxResult, 1000), level: difficulty },
+      operations: difficulty >= 2 ? LEVELS[difficulty].defaultOperations : ["add", "sub", "mul"],
       parentheses: true,
       count: 1,
-      timeMs: (difficulty >= 4 ? 60 : 45) * 1000,
+      timeMs: size.timeS * 1000,
       visibleMs: null,
+      giant: { parens: size.parens },
     };
   },
 };

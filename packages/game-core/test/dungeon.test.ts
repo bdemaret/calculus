@@ -212,6 +212,27 @@ describe("donjon : calculs des ennemis", () => {
     expect(skel.timeStepMs).toBeGreaterThan(0);
   });
 
+  it("le calcul du cyclope s'allonge avec la difficulté, toujours juste et avec ses parenthèses", () => {
+    // Nombres du calcul (les exposants ne comptent pas, la racine compte pour un).
+    const termsOf = (text: string) => (text.replace(/\^\d+|²/g, "").match(/\d+/g) ?? []).length;
+    const minParens = { 1: 1, 2: 1, 3: 1, 4: 2, 5: 2 } as const;
+    let previous = 0;
+    for (const d of [1, 2, 3, 4, 5] as const) {
+      const expected = ENEMIES.cyclops.profile(d, 2).level.terms[0]!;
+      expect(expected).toBeGreaterThan(previous);
+      previous = expected;
+      for (let i = 0; i < 50; i++) {
+        const q = enemyQuestion(`c${i}`, 0, "2-0", "cyclops", 2, d, "p0", 0);
+        expect(termsOf(q.text)).toBe(expected);
+        expect((q.text.match(/\(/g) ?? []).length).toBeGreaterThanOrEqual(minParens[d]);
+        expect(evaluateText(q.text)).toBe(q.answer);
+        expect(q.answer).toBeGreaterThan(0);
+      }
+    }
+    // Un terme de plus au dernier étage.
+    expect(ENEMIES.cyclops.profile(3, 3).level.terms[0]).toBe(ENEMIES.cyclops.profile(3, 2).level.terms[0]! + 1);
+  });
+
   it("le squelette tire ses flèches finales en Expert et en Légende", () => {
     const times = (d: 1 | 4 | 5) => {
       const p = ENEMIES.skeleton.profile(d, 0);
