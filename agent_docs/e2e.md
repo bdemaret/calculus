@@ -8,6 +8,7 @@ Paquet `apps/e2e` (`@calculus/e2e`). Lancer depuis la racine : `pnpm e2e` (ou `p
 - Base dédiée `calculus_e2e` sur le Postgres Docker (port 5433) ; `E2E_DATABASE_URL` pour en changer. Le projet `setup` (`tests/global.setup.ts`) applique les migrations, vide la base, puis compile les pages une à une (en `next dev`, des compilations simultanées renvoient parfois des 500).
 - Variables d'environnement et secrets de test : `env.ts` (jamais le `.env` de la racine). Le rate limit de Better Auth y est coupé (`AUTH_RATE_LIMIT_DISABLED`) : tous les tests s'inscrivent depuis la même IP.
 - Next écrit dans `.next-e2e` (`NEXT_DIST_DIR`, lu par `apps/web/next.config.ts`). `next dev` réécrit alors `apps/web/next-env.d.ts` ; `global-teardown.ts` le remet comme avant.
+- **Échec constant que rien n'explique** (navigation ou redirection qui dépasse le délai seulement dans la suite complète, le fichier seul passant) : supprimer `apps/web/.next-e2e`. Ce cache de compilation grossit à chaque lancement (1,1 Go le 1er décembre 2026) et finit par ralentir `next dev` sous la charge ; le test du classement en a été victime, la suite est repassée à 184/184 avec un cache neuf. Le vider avant de chercher une régression.
 - En CI (`CI=1`) : `next build` + `next start`, 2 workers, 2 relances.
 - Service worker bloqué (`serviceWorkers: "block"`) : en build de production il s'enregistrerait et garderait des fichiers en cache d'un test à l'autre. Aucun test ne couvre donc la PWA (voir `web.md`, « Lancer / vérifier »).
 
