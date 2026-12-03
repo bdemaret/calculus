@@ -924,14 +924,12 @@ export interface PlayerProfile {
   title: string | null;
   /** Uniquement là où le placement est terminé : l'Elo caché ne quitte jamais la base. */
   rankings: PlayerRanking[];
-  /** Succès obtenus, et les plus prestigieux d'entre eux. */
-  achievements: { count: number; best: { id: string; tier: AchievementTier }[] };
+  /** Tous les succès obtenus, les plus prestigieux d'abord. */
+  achievements: { count: number; unlocked: { id: string; tier: AchievementTier }[] };
   /** Lien avec le joueur connecté, null pour un visiteur */
   friendship: FriendshipState | null;
 }
 
-/** Succès montrés sur le profil public. */
-const PROFILE_ACHIEVEMENTS = 6;
 const TIER_ORDER: readonly AchievementTier[] = ["platinum", "gold", "silver", "bronze"];
 
 /**
@@ -951,9 +949,9 @@ export async function getPlayerProfile(userId: string, viewerId?: string): Promi
   });
   if (!user) return null;
   const owned = new Set(user.achievements.map((a) => a.achievementId));
-  const best = ACHIEVEMENTS.filter((a) => owned.has(a.id))
+  // Tri stable : à rang égal, l'ordre du catalogue (par catégorie).
+  const unlocked = ACHIEVEMENTS.filter((a) => owned.has(a.id))
     .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier))
-    .slice(0, PROFILE_ACHIEVEMENTS)
     .map((a) => ({ id: a.id, tier: a.tier }));
   const [rankings, friendship] = await Promise.all([
     Promise.all(
@@ -965,7 +963,7 @@ export async function getPlayerProfile(userId: string, viewerId?: string): Promi
     ),
     viewerId ? friendshipState(viewerId, userId) : null,
   ]);
-  return { id: user.id, name: user.name, title: wornTitle(user.titleId), rankings, achievements: { count: owned.size, best }, friendship };
+  return { id: user.id, name: user.name, title: wornTitle(user.titleId), rankings, achievements: { count: owned.size, unlocked }, friendship };
 }
 
 /* ------------------------------------------------------------------ */

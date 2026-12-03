@@ -69,7 +69,7 @@ export function PlayerView({ profile }: { profile: PlayerProfile }) {
         <div className="stack" data-testid="player-achievements">
           <h3>{t("player.achievementsTitle", { count: profile.achievements.count })}</h3>
           <ul className="unlocked-list">
-            {profile.achievements.best.map(({ id, tier }) => (
+            {profile.achievements.unlocked.map(({ id, tier }) => (
               <li key={id}>
                 <AchievementBadge tier={tier} />
                 <span>
