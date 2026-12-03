@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { FriendsData } from "@calculus/db";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { Margin, MarginNote } from "@/components/Margin";
 import { Avatar } from "@/components/PlayerChips";
 import { JoinError } from "@/lib/colyseus";
@@ -101,7 +101,9 @@ export function FriendsClient({ data }: { data: FriendsData }) {
             {data.incoming.map((u) => (
               <li key={u.id}>
                 <Avatar name={u.name} image={u.image} />
-                <span className="nm">{u.name}</span>
+                <span className="nm">
+                  <PlayerLink id={u.id} name={u.name} />
+                </span>
                 <span className="friend-actions">
                   <button className="btn" type="button" disabled={busy === u.id} onClick={() => call("PATCH", u.id)}>
                     {t("friends.accept")}
@@ -124,7 +126,7 @@ export function FriendsClient({ data }: { data: FriendsData }) {
               <li key={f.id}>
                 <Avatar name={f.name} image={f.image} />
                 <span className="nm">
-                  {f.name}
+                  <PlayerLink id={f.id} name={f.name} />
                   <span className="sub">
                     {t("friends.stats", { games: f.gamesPlayed, wins: f.wins })}
                     {f.accuracy !== null ? ` · ${t("friends.accuracy", { pct: format.number(f.accuracy, { style: "percent" }) })}` : ""}
@@ -162,7 +164,7 @@ export function FriendsClient({ data }: { data: FriendsData }) {
               <li key={u.id}>
                 <Avatar name={u.name} image={u.image} />
                 <span className="nm">
-                  {u.name}
+                  <PlayerLink id={u.id} name={u.name} />
                   <span className="sub">{t("friends.pending")}</span>
                 </span>
                 <span className="friend-actions">
@@ -176,5 +178,14 @@ export function FriendsClient({ data }: { data: FriendsData }) {
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** Pseudo qui ouvre le profil public du joueur, comme dans la guilde. */
+function PlayerLink({ id, name }: { id: string; name: string }) {
+  return (
+    <Link className="plain-link" href={`/player/${id}`}>
+      {name}
+    </Link>
   );
 }
