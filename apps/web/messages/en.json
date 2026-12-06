@@ -1756,6 +1756,7 @@
     "yourAnswer": "Your answer",
     "correct": "Correct",
     "time": "Time",
+    "winsBadge": "{count, plural, one {# daily challenge won} other {# daily challenges won}}",
     "boardToday": "Today’s leaderboard",
     "boardOf": "Leaderboard for {day}",
     "boardLabel": "Leaderboard for {day}",

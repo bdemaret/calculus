@@ -1698,6 +1698,8 @@ export interface DailyBoardEntry {
   rank: number;
   correct: number;
   totalTimeMs: number;
+  /** Calculs du jour gagnés par ce joueur, tous jours confondus */
+  dailyWins: number;
 }
 
 export interface DailyBoard {
@@ -1954,13 +1956,13 @@ export async function getDailyBoard(date: string, viewerId?: string): Promise<Da
       where: rankedRuns(date),
       orderBy: [{ correct: "desc" }, { totalTimeMs: "asc" }, { finishedAt: "asc" }],
       take: DAILY_BOARD_SIZE,
-      select: { userId: true, correct: true, totalTimeMs: true, user: { select: { name: true } } },
+      select: { userId: true, correct: true, totalTimeMs: true, user: { select: { name: true, dailyWins: true } } },
     }),
     prisma.dailyRun.count({ where: rankedRuns(date) }),
     viewerId
       ? prisma.dailyRun.findFirst({
           where: { ...rankedRuns(date), userId: viewerId },
-          select: { userId: true, correct: true, totalTimeMs: true, user: { select: { name: true } } },
+          select: { userId: true, correct: true, totalTimeMs: true, user: { select: { name: true, dailyWins: true } } },
         })
       : null,
   ]);
@@ -1970,6 +1972,7 @@ export async function getDailyBoard(date: string, viewerId?: string): Promise<Da
     rank,
     correct: r.correct,
     totalTimeMs: r.totalTimeMs,
+    dailyWins: r.user?.dailyWins ?? 0,
   });
   const top: DailyBoardEntry[] = [];
   rows.forEach((r, i) => {
@@ -2000,6 +2003,8 @@ export async function settleDailyChallenges(now: Date): Promise<void> {
       if (best) {
         const winners = await tx.dailyRun.findMany({ where: { ...rankedRuns(date), ...best }, select: { userId: true } });
         await tx.dailyRun.updateMany({ where: { ...rankedRuns(date), ...best }, data: { won: true } });
+        // Même transaction que `settledAt` : un jour n'est compté qu'une fois
+        await tx.user.updateMany({ where: { id: { in: winners.map((w) => w.userId!) } }, data: { dailyWins: { increment: 1 } } });
         for (const { userId } of winners) {
           const earned = await sourceUnlocks(tx, userId!);
           await grantUnlocks(tx, earned.map((unlock) => ({ userId: userId!, unlock, gameId: null })));

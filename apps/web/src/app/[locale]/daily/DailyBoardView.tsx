@@ -46,9 +46,17 @@ function BoardTable({ entries, viewerId, label, champion }: { entries: DailyBoar
             <tr key={e.userId} className={e.userId === viewerId ? "me" : undefined}>
               <td className="rk">{e.rank}</td>
               <td>
-                <Link className="player-link" href={`/player/${e.userId}`}>
-                  {e.name}
-                </Link>
+                {/* Pseudo et bon point restent sur la même ligne, même sur mobile */}
+                <span className="daily-player">
+                  <Link className="player-link" href={`/player/${e.userId}`}>
+                    {e.name}
+                  </Link>
+                  {e.dailyWins > 0 ? (
+                    <span className="daily-wins" role="img" title={t("daily.winsBadge", { count: e.dailyWins })} aria-label={t("daily.winsBadge", { count: e.dailyWins })}>
+                      {e.dailyWins}
+                    </span>
+                  ) : null}
+                </span>
                 {champion && e.rank === 1 && e.correct > 0 ? <span title={t("achievements.daily-champion.name")}> 🏆</span> : null}
                 {e.userId === viewerId ? <span className="muted"> {t("leaderboard.you")}</span> : null}
               </td>

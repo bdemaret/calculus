@@ -1753,6 +1753,7 @@
     "yourAnswer": "Ta réponse",
     "correct": "Bons calculs",
     "time": "Temps",
+    "winsBadge": "{count, plural, one {# calcul du jour gagné} other {# calculs du jour gagnés}}",
     "boardToday": "Classement du jour",
     "boardOf": "Classement du {day}",
     "boardLabel": "Classement du {day}",

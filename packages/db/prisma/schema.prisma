@@ -38,6 +38,8 @@ model User {
   bannedAt      DateTime?
   /// Raison du ban : `bot-daily` (détection automatique au calcul du jour) ou `manual`
   banReason     String?
+  /// Jours du calcul du jour gagnés (`DailyRun.won`), incrémenté par `settleDailyChallenges` pour l'afficher au classement sans recompter. Hors de `additionalFields`
+  dailyWins     Int       @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
