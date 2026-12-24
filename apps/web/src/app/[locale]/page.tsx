@@ -30,6 +30,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <div className="home">
       <div className="home-main">
         <section className="hero">
+          {/* Affiché seulement pendant l'habillage de Noël (`christmas.css`). */}
+          <p className="tag xmas-wish">{t("home.christmas")}</p>
           <h1 className="headline">{t.rich("home.title", { hl: (chunks) => <mark className="hl">{chunks}</mark> })}</h1>
           <p className="lede">{t("home.lede")}</p>
         </section>

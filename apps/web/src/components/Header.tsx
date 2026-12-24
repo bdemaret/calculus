@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { isAdminUser } from "@/lib/admin";
 import { getSession } from "@/lib/auth";
 import { Avatar } from "./PlayerChips";
+import { ChristmasHat } from "./ChristmasDecor";
 import { DungeonReturnNotice } from "./DungeonReturnNotice";
 import { InviteNotice } from "./InviteNotice";
 import { LobbyBanner } from "./LobbyBanner";
@@ -45,7 +46,10 @@ export async function Header() {
     <>
       <header className="top">
         <Link className="brand" href="/" aria-label={`Calculus ${t("tagline")}, ${t("home")}`} style={{ textDecoration: "none" }}>
-          <span className="brand-name">Calculus</span>
+          <span className="brand-name">
+            Calculus
+            <ChristmasHat />
+          </span>
           <span className="brand-note">{t("tagline")}</span>
         </Link>
         <nav className="tools" aria-label={t("shortcuts")}>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { ChristmasDecor } from "@/components/ChristmasDecor";
 import { Footer } from "@/components/Footer";
 import { Header, MarginNav } from "@/components/Header";
 import { OnlineCount } from "@/components/OnlineCount";
@@ -13,6 +14,7 @@ import { ThemeSync } from "@/components/ThemeSync";
 import { themeInitScript } from "@/lib/theme";
 import { SITE_URL } from "@/lib/seo";
 import "../globals.css";
+import "../christmas.css";
 
 // Polices téléchargées au build et servies par le site : rien ne bloque l'affichage et aucun visiteur ne contacte Google.
 const display = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-bricolage" });
@@ -50,7 +52,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   setRequestLocale(locale);
 
   return (
-    // suppressHydrationWarning : data-theme est posé par le script avant l'hydratation.
+    // suppressHydrationWarning : data-theme et data-season sont posés par le script avant l'hydratation.
     <html lang={locale} className={`${display.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -59,6 +61,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider>
           <ThemeSync />
           <ServiceWorker />
+          <ChristmasDecor />
           <div className="sheet">
             <aside className="margin">
               <MarginNav />
