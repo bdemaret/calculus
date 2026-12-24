@@ -1,0 +1,60 @@
+/* Habillage de Noël : actif seulement avec data-season="christmas" sur <html>, posé jusqu'à CHRISTMAS_END (`@/lib/theme`).
+   Seul le vœu de l’accueil (ordinateur) prend de la place dans la page. L’encre des calculs (réponse, signes) reste bleue : le vert y dit « juste ». */
+:root {
+  --xmas-fir: #17603c; --xmas-fir-hover: #0f4a2d; --xmas-fir-deep: #08301c; --xmas-on-fir: #ffffff; --xmas-on-fir-note: #ffe14d;
+  --xmas-red: #d7263d; --xmas-green: #2fa866; --xmas-yellow: #f2c21a; --xmas-blue: #4aa8e0;
+  --xmas-wire: #17603c; --xmas-snow: #b3c5e6; --xmas-fur: #ffffff; --xmas-fur-edge: #b3c5e6;
+}
+/* Thème sombre : les deux blocs doivent rester identiques (comme dans globals.css). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --xmas-fir: #8fdcae; --xmas-fir-hover: #b0ebc7; --xmas-fir-deep: #0b1410; --xmas-on-fir: #0c2618; --xmas-on-fir-note: #0c2618;
+    --xmas-red: #ff6f7e; --xmas-green: #6fe3a0; --xmas-yellow: #ffd84a; --xmas-blue: #7fd3f5;
+    --xmas-wire: #4d7a63; --xmas-snow: rgba(237,240,232,.3); --xmas-fur: #edf0e8; --xmas-fur-edge: #edf0e8;
+  }
+}
+:root[data-theme="dark"] {
+  --xmas-fir: #8fdcae; --xmas-fir-hover: #b0ebc7; --xmas-fir-deep: #0b1410; --xmas-on-fir: #0c2618; --xmas-on-fir-note: #0c2618;
+  --xmas-red: #ff6f7e; --xmas-green: #6fe3a0; --xmas-yellow: #ffd84a; --xmas-blue: #7fd3f5;
+  --xmas-wire: #4d7a63; --xmas-snow: rgba(237,240,232,.3); --xmas-fur: #edf0e8; --xmas-fur-edge: #edf0e8;
+}
+
+html:not([data-season="christmas"]) :is(.xmas, .xmas-hat, .xmas-wish) { display: none; }
+
+/* L'encre devient vert sapin sur ce qui habille le site : nom, boutons, cartes, menu. */
+html[data-season="christmas"] :is(.top, .btn, .choice, .margin-btn, .site-menu, .site-footer) {
+  --ink: var(--xmas-fir); --ink-hover: var(--xmas-fir-hover); --ink-deep: var(--xmas-fir-deep);
+  --on-ink: var(--xmas-on-fir); --on-ink-note: var(--xmas-on-fir-note);
+  --sticker: 0 4px 0 var(--ink-deep); --sticker-hover: 0 7px 0 var(--ink-deep);
+}
+
+/* Guirlande : accrochée en haut de la page, derrière l'en-tête. */
+.xmas-garland { position: absolute; z-index: -1; top: 0; left: var(--m); width: calc(100% - var(--m)); pointer-events: none; }
+.xmas-wire { fill: none; stroke: var(--xmas-wire); stroke-width: 2; }
+.xmas-red { fill: var(--xmas-red); } .xmas-green { fill: var(--xmas-green); }
+.xmas-yellow { fill: var(--xmas-yellow); } .xmas-blue { fill: var(--xmas-blue); }
+.xmas-lights { animation: xmas-twinkle 3s ease-in-out infinite; }
+.xmas-lights-late { animation-delay: -1.5s; }
+@keyframes xmas-twinkle { 50% { opacity: .35; } }
+
+/* Neige : entre le papier et le contenu, donc jamais devant un texte ou un bouton. */
+.xmas-snow { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.xmas-snow svg { position: absolute; top: -32px; fill: none; stroke: var(--xmas-snow); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; animation: xmas-fall var(--fall) linear var(--advance) infinite; }
+@keyframes xmas-fall {
+  50% { transform: translate(24px, calc(50vh + 32px)) rotate(120deg); }
+  to { transform: translate(0, calc(100vh + 64px)) rotate(240deg); }
+}
+
+.xmas-hat { position: absolute; left: -11px; top: 1px; width: 25px; transform: rotate(-16deg); pointer-events: none; }
+.xmas-hat-red { fill: var(--xmas-red); }
+.xmas-hat-white { fill: var(--xmas-fur); stroke: var(--xmas-fur-edge); stroke-width: 1; }
+
+/* Pendant une partie, rien ne bouge autour du calcul. */
+html[data-playing] .xmas { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+}
+/* Sur téléphone, les façons de jouer gardent leur place dans le premier écran. */
+@media (max-width: 720px) {
+  .hero .xmas-wish { display: none; }
+}

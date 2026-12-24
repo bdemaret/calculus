@@ -52,6 +52,7 @@
     "groupSettings": "Settings"
   },
   "home": {
+    "christmas": "Happy holidays!",
     "title": "Who’s the <hl>fastest</hl> at mental math?",
     "lede": "Mental math, alone or with up to twelve players online.",
     "warmup": "Warm-up",
